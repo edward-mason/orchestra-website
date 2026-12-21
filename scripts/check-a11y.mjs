@@ -29,6 +29,8 @@ try {
     await page.evaluate(() => document.fonts.ready);
     // Open every FAQ answer so its contents are checked too.
     await page.$$eval('details', (els) => els.forEach((d) => { d.open = true; }));
+    // Open the question chat (if shown) so its panel is checked too.
+    if (await page.locator('.chat-toggle').count()) await page.click('.chat-toggle');
     await page.addScriptTag({ content: AXE_SOURCE });
     const result = await page.evaluate(() => window.axe.run(document, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] },
