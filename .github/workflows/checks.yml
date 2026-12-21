@@ -1,0 +1,52 @@
+name: Checks
+
+# On every push: build the site, run the tests, check for broken links and run a basic
+# accessibility check.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        env:
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+          AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
+        run: |
+          if [ -n "$AIRTABLE_TOKEN" ] && [ -n "$AIRTABLE_BASE_ID" ]; then
+            echo "Building from Airtable"
+            npm run build
+          else
+            echo "::notice::AIRTABLE_TOKEN / AIRTABLE_BASE_ID repository secrets not set: building from the seed data instead"
+            npm run build:fixture
+          fi
+
+      - name: Check links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --config lychee.toml --no-progress 'dist/**/*.html'
+          fail: true
+
+      - name: Install browser for the accessibility check
+        run: npx playwright install --with-deps chromium
+
+      - name: Accessibility check (axe, WCAG 2.1 AA)
+        run: npm run check:a11y

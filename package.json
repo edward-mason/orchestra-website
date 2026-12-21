@@ -1,0 +1,26 @@
+{
+  "name": "turl-street-orchestra-website",
+  "private": true,
+  "type": "module",
+  "description": "Turl Street Orchestra website. Text is edited in Airtable and rendered at build time.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:fixture": "node scripts/build.mjs --fixture scripts/seed-data.js",
+    "seed": "node scripts/seed-airtable.js",
+    "test": "node --test tests/*.test.mjs",
+    "check:a11y": "node scripts/check-a11y.mjs dist",
+    "compare": "node scripts/compare-screenshots.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "^14.1.0"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "pixelmatch": "^7.1.0",
+    "playwright": "1.63.0",
+    "pngjs": "^7.0.0"
+  }
+}

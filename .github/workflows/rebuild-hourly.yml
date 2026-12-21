@@ -1,0 +1,29 @@
+name: Rebuild website from Airtable
+
+# Calls the Vercel deploy hook every hour, so edits made in Airtable appear on the website
+# within about an hour. Can also be run by hand: Actions → "Rebuild website from Airtable" →
+# "Run workflow".
+#
+# Needs the repository secret VERCEL_DEPLOY_HOOK_URL (see README → "Publishing").
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask Vercel to rebuild the site
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::The VERCEL_DEPLOY_HOOK_URL secret is not set yet, so nothing was rebuilt."
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 3 -X POST "$HOOK" > /dev/null
+          echo "Rebuild requested. Vercel keeps the previous version live if the build fails."
