@@ -17,6 +17,7 @@ import MarkdownIt from 'markdown-it';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATE = path.join(ROOT, 'src', 'index.template.html');
+const CHAT_CLIENT = path.join(ROOT, 'src', 'chat.client.js');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const LOGO_FILE = '462661142_576296568172238_7560912236331560459_n.jpg';
 
@@ -389,18 +390,85 @@ async function render(data, outDir, fixtureDir) {
   const nav = sections.filter((s) => s.menu).map((s) => `${I1}<a href="#${s.slug}">${escapeHtml(s.menu)}</a>\n`).join('');
   const main = sections.map((s) => s.html).join('\n');
 
+  const chat = await renderChat(settings);
+  if (chat && !settings.contact_email) fail('Settings → contact_email is needed for the question chat (or set chat_enabled to "no").');
   const template = await readFile(TEMPLATE, 'utf8');
   const vars = { ...settings };
   let html = template
     .replace('<!--@head-meta-->', () => headMeta(settings, links))
     .replace('<!--@nav-->', () => nav)
     .replace('<!--@sections-->', () => main)
+    .replace('<!--@chat-->', () => chat)
     .replace(/\{\{(\w+)\}\}/g, (m, key) => (key in vars ? escapeHtml(vars[key]) : m));
   const leftover = html.match(/\{\{\w+\}\}|<!--@[\w-]+-->/);
   if (leftover) fail(`Template placeholder ${leftover[0]} was not filled in.`);
 
   await writeFile(path.join(outDir, 'index.html'), html);
+  // What the question chat answers from (read by api/chat.js). Only text that is on the page.
+  const knowledge = {
+    site_name: settings.site_name,
+    email: settings.contact_email || '',
+    text: `# ${settings.site_name}\n${settings.tagline}\n${settings.description}\n${htmlToText(main)}`,
+  };
+  await writeFile(path.join(outDir, 'chat-knowledge.json'), `${JSON.stringify(knowledge, null, 2)}\n`);
   return { sections: sections.map((s) => s.slug), counts: { faq: faq.length, committee: committee.length, players: players.length, repertoire: repertoire.length, links: links.length } };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Question chat: the button and panel on the page, and the text the chat answers from.
+// ---------------------------------------------------------------------------------------------
+
+const decodeEntities = (s) => s
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+
+// The visible page text, with links written out, so the chat knows only what the website says.
+export function htmlToText(html) {
+  return decodeEntities(html
+    .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (m, href, label) => {
+      const target = decodeEntities(href).replace(/^mailto:/, '');
+      const text = label.replace(/<[^>]+>/g, '');
+      return decodeEntities(text).trim() === target ? text : `${text} (${target})`;
+    })
+    .replace(/<\/span>\s*(?=<span)/gi, ': ')
+    .replace(/<h2[^>]*>/gi, '\n## ')
+    .replace(/<\/(p|li|tr|h2|summary|div|section)>/gi, '\n')
+    .replace(/<\/t[dh]>/gi, ' | ')
+    .replace(/<[^>]+>/g, ''))
+    .split('\n').map((l) => l.replace(/\s+/g, ' ').replace(/\s*\|\s*$/, '').trim()).filter(Boolean).join('\n')
+    .replace(/\n## /g, '\n\n## ');
+}
+
+function chatEnabled(settings) {
+  return !/^(no|off|false|0)$/i.test(settings.chat_enabled ?? '');
+}
+
+async function renderChat(settings) {
+  if (!chatEnabled(settings)) return '';
+  const e = escapeHtml;
+  const intro = settings.chat_intro || `Hi! Ask me anything about ${settings.site_name}. If I don't know, I'll point you to our email.`;
+  const script = (await readFile(CHAT_CLIENT, 'utf8')).replace(/<\/script/gi, '<\\/script');
+  return `    <div id="tso-chat" data-email="${e(settings.contact_email || '')}">
+        <div class="chat-panel" id="tso-chat-panel" role="dialog" aria-labelledby="tso-chat-title" hidden>
+            <div class="chat-head">
+                <h2 id="tso-chat-title">Ask us a question</h2>
+                <button type="button" class="chat-close" aria-label="Close questions">×</button>
+            </div>
+            <div class="chat-log" role="log" aria-live="polite">
+                <div class="chat-msg chat-msg-bot">${e(intro)}</div>
+            </div>
+            <form class="chat-form">
+                <label for="tso-chat-input" class="chat-label">Your question</label>
+                <input id="tso-chat-input" type="text" maxlength="500" autocomplete="off" placeholder="Type your question…" required>
+                <button type="submit">Ask</button>
+            </form>
+            <p class="chat-note">Answers are written by AI from this website and may be wrong. For anything important, email ${e(settings.contact_email || 'us')}.</p>
+        </div>
+        <button type="button" class="chat-toggle" aria-expanded="false" aria-controls="tso-chat-panel">✉ Ask us</button>
+    </div>
+    <script>
+${script}    </script>
+`;
 }
 
 // ---------------------------------------------------------------------------------------------

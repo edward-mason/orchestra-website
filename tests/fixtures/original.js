@@ -16,5 +16,5 @@ export const records = {
   'Sections wanted': [],
   Repertoire: [],
   Links: seed.Links.filter((l) => ['connect', 'join'].includes(l.Section)),
-  Settings: seed.Settings,
+  Settings: [...seed.Settings.filter((r) => r.Key !== 'chat_enabled'), { Key: 'chat_enabled', Value: 'no' }], // the old page had no chat
 };

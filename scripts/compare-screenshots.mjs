@@ -52,7 +52,8 @@ async function open(browser, kind, dir, extraCss) {
   const context = await browser.newContext({ ...VIEWPORTS[kind], ...(kind === 'desktop' && { deviceScaleFactor: 1 }) });
   const page = await context.newPage();
   await page.goto(pathToFileURL(path.join(dir, 'index.html')).href, { waitUntil: 'networkidle' });
-  if (extraCss) await page.addStyleTag({ content: extraCss });
+  // The floating chat button sits over whatever is under it; leave it out of the comparisons.
+  await page.addStyleTag({ content: `#tso-chat{display:none!important}${extraCss || ''}` });
   await page.evaluate(() => document.fonts.ready);
   await page.mouse.move(1, 1);
   return { context, page };

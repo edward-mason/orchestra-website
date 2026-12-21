@@ -86,6 +86,19 @@ In **Body** (Pages) and **Answer** (FAQ) you can use a little formatting:
 Other HTML, images and headings are ignored on purpose, to keep the site safe and the design
 consistent.
 
+### The "Ask us" question chat
+
+The gold **Ask us** button in the bottom corner opens a small chat. Visitors type a question
+and an AI (Claude) answers it **using only the text on this website**. If the answer isn't on
+the website, it tells them to email the contact address instead. It doesn't see Airtable, your
+inbox or anything else.
+
+- **To teach it something new**, put the information on the website (e.g. add a published FAQ).
+  It learns from the website the next time the site updates.
+- **To turn it off**, set `chat_enabled` to `no` in Settings. Set it back to `yes` to turn it on again.
+- **To change its first message**, edit `chat_intro` in Settings.
+- Answers can occasionally be wrong. The chat says so under the box.
+
 ### Please don't change
 
 - The **Slug** column in Pages. The website uses it to find each section.
@@ -161,6 +174,8 @@ Without Airtable access, `npm run build:fixture` builds from the seed data in
 | `AIRTABLE_BASE_ID` | same | `app…` |
 | `AIRTABLE_TOKEN`, `AIRTABLE_BASE_ID` | GitHub → Settings → Secrets and variables → Actions (optional) | same values. If set, CI checks the real content; if not, CI uses the seed data. |
 | `VERCEL_DEPLOY_HOOK_URL` | GitHub → Settings → Secrets and variables → Actions | the deploy hook URL (below) |
+| `ANTHROPIC_API_KEY` | Vercel → Project → Settings → Environment Variables (mark it Sensitive) | Claude API key for the question chat (below) |
+| `CHAT_MODEL` | same (optional) | which Claude model answers; default `claude-opus-5-5`, `claude-haiku-5-5` is far cheaper |
 
 Never commit `.env`; it is in `.gitignore`.
 
@@ -201,6 +216,21 @@ instant:
    ```
 4. Turn the automation on. Every saved edit then starts a rebuild. Vercel builds them one after
    another, so a burst of edits is harmless.
+
+### Question chat (api/chat.js)
+
+- The build writes `dist/chat-knowledge.json`: the visible page text, links written out. Hidden
+  sections and unpublished rows are not included.
+- `api/chat.js` is a Vercel Function. On `POST /api/chat` it reads that file from the same
+  deployment, asks Claude to answer **only** from it, and otherwise to reply with the contact
+  email. It never calls Airtable. Replies are shown as plain text on the page.
+- Cost controls: one short question (≤ 500 characters) plus at most 6 earlier messages, low
+  effort, 8 questions per visitor per 10 minutes (per running instance), and requests from other
+  websites are refused. Also set a monthly **spend limit** for the API key's workspace in the
+  Claude Console, so a burst of traffic can't run up a bill.
+- If the key is missing or Claude fails, the chat replies with the email address instead.
+- Get a key at platform.claude.com → Settings → API keys and add it to Vercel as
+  `ANTHROPIC_API_KEY` (Production, and Preview if wanted). Don't paste it anywhere else.
 
 ### Checks
 

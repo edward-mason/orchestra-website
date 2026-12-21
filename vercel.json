@@ -4,6 +4,9 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/chat.js": { "maxDuration": 30 }
+  },
   "redirects": [
     { "source": "/tsowebsite.html", "destination": "/", "permanent": true }
   ]

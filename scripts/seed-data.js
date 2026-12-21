@@ -240,5 +240,7 @@ export const records = {
     { Key: 'venue_street', Value: 'Turl Street', Notes: 'Used by search engines.' },
     { Key: 'venue_city', Value: 'Oxford', Notes: 'Used by search engines.' },
     { Key: 'venue_postcode', Value: 'OX1 3DP', Notes: 'Used by search engines.' },
+    { Key: 'chat_enabled', Value: 'yes', Notes: 'Shows the "Ask us" question chat in the bottom corner. Write "no" to hide it. It answers only from the text on this website and sends everything else to contact_email.' },
+    { Key: 'chat_intro', Value: "Hi! Ask me anything about Turl Street Orchestra. If I don't know, I'll point you to our email.", Notes: 'First message shown when someone opens the question chat.' },
   ],
 };
