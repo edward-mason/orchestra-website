@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Turl Street Orchestra</title>
+    <title>{{site_name}}</title>
+<!--@head-meta-->
     <link rel="icon" href="462661142_576296568172238_7560912236331560459_n.jpg" type="image/jpeg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -373,6 +374,222 @@
             letter-spacing: 6px;
         }
 
+        /* ===== ADDED SECTIONS (FAQ, committee, players wanted, repertoire) =====
+           New rules only: nothing above this line has been changed. */
+        section p + p,
+        section p + .md-list,
+        section .md-list + p {
+            margin-top: 14px;
+        }
+
+        section p a {
+            color: var(--gold);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        section p a:hover {
+            color: #ffe566;
+        }
+
+        section .md-list {
+            color: var(--silver);
+            font-size: 0.96em;
+            padding-left: 1.3em;
+        }
+
+        .faq-list {
+            margin-top: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .faq-item {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            background: rgba(0, 29, 61, 0.35);
+            padding: 0 20px;
+        }
+
+        .faq-item summary {
+            cursor: pointer;
+            list-style: none;
+            padding: 16px 0;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 0.98em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .faq-item summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .faq-item summary::after {
+            content: '+';
+            color: var(--gold);
+            font-size: 1.3em;
+            line-height: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item[open] summary::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            padding-bottom: 16px;
+        }
+
+        .committee-grid,
+        .players-list {
+            list-style: none;
+            margin-top: 20px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .committee-grid {
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        }
+
+        .committee-member {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            background: rgba(0, 29, 61, 0.35);
+            padding: 22px 18px;
+            text-align: center;
+        }
+
+        .committee-photo {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 14px;
+            border: 2px solid var(--gold);
+        }
+
+        .committee-initials {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--navy-mid) 0%, var(--navy-light) 100%);
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.9em;
+            color: var(--white);
+        }
+
+        .committee-name {
+            font-family: 'Playfair Display', Georgia, serif;
+            color: var(--white);
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .committee-role {
+            color: var(--gold);
+            font-size: 0.78em;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .committee-email {
+            display: inline-block;
+            margin-top: 8px;
+            color: var(--silver);
+            font-size: 0.85em;
+            word-break: break-word;
+        }
+
+        .committee-email:hover {
+            color: var(--white);
+        }
+
+        .players-list {
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        }
+
+        .player {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            background: rgba(0, 29, 61, 0.35);
+            padding: 14px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px 12px;
+        }
+
+        .player-instrument {
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .player-status {
+            font-size: 0.72em;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(0, 180, 216, 0.45);
+            color: var(--navy-glow);
+        }
+
+        .player-status.status-especially-needed {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .player-status.status-full {
+            border-color: rgba(184, 196, 216, 0.45);
+            color: var(--silver);
+        }
+
+        .player-note {
+            flex-basis: 100%;
+            color: var(--silver);
+            font-size: 0.86em;
+        }
+
+        .repertoire-table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+            color: var(--silver);
+            font-size: 0.94em;
+        }
+
+        .repertoire-table th {
+            text-align: left;
+            color: var(--gold);
+            font-size: 0.78em;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 0 12px 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .repertoire-table td {
+            padding: 10px 12px 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            vertical-align: top;
+        }
+
+        .repertoire-table td:first-child {
+            color: var(--white);
+            font-weight: 600;
+        }
+
         /* ===== RESPONSIVE ===== */
         @media (max-width: 640px) {
             nav { display: none; }
@@ -380,6 +597,8 @@
             section { padding: 28px 22px; }
             .btn-group { flex-direction: column; }
             .btn { justify-content: center; }
+            .repertoire-table th:last-child,
+            .repertoire-table td:last-child { padding-right: 0; }
         }
     </style>
 </head>
@@ -387,74 +606,25 @@
 
     <!-- Navigation -->
     <nav>
-        <a href="#connect">Connect</a>
-        <a href="#about">About</a>
-        <a href="#rehearsals">Rehearsals</a>
-        <a href="#concerts">Concerts</a>
-        <a href="#join">Join</a>
-        <a href="#support">Support</a>
-    </nav>
+<!--@nav-->    </nav>
 
     <!-- Header -->
     <header>
         <div class="logo-ring">
-            <img src="462661142_576296568172238_7560912236331560459_n.jpg" alt="Turl Street Orchestra Logo" class="logo">
+            <img src="462661142_576296568172238_7560912236331560459_n.jpg" alt="{{logo_alt}}" class="logo">
         </div>
         <div class="header-notes">♩ ♪ ♫ ♬</div>
-        <h1>Turl Street <span class="accent">Orchestra</span></h1>
-        <p class="tagline">Oxford's Premier Non-Auditioning Student Orchestra</p>
+        <h1>{{header_title}} <span class="accent">{{header_title_accent}}</span></h1>
+        <p class="tagline">{{tagline}}</p>
         <div class="header-divider"></div>
     </header>
 
     <main>
-        <!-- Stay Connected -->
-        <section id="connect">
-            <h2><span class="section-icon">✦</span> Stay Connected</h2>
-            <p>Follow us on social media for the latest updates, photos, and event announcements — or join our mailing list to stay in the loop.</p>
-            <div class="btn-group">
-                <a href="https://forms.gle/QKw5AsoD8uAVzm1Q8" class="btn btn-gold" target="_blank">✉ Mailing List</a>
-                <a href="https://www.facebook.com/share/g/Zo1qASrAPHELR2hx/?mibextid=K35XfP" class="btn" target="_blank">⊞ Facebook Group</a>
-                <a href="https://www.instagram.com/turlstreetorchestra/" class="btn" target="_blank">◈ Instagram</a>
-            </div>
-        </section>
-
-        <!-- About -->
-        <section id="about">
-            <h2><span class="section-icon">♪</span> About Us</h2>
-            <p>The Turl Street Orchestra (TSO) is a vibrant, non-auditioning student orchestra that rehearses weekly at Exeter College Chapel in Oxford. We welcome musicians of all abilities to join us every Friday evening during term time. Our mission is to bring together students from diverse musical backgrounds to enjoy playing classical music in a friendly, relaxed setting.</p>
-        </section>
-
-        <!-- Rehearsals -->
-        <section id="rehearsals">
-            <h2><span class="section-icon">♩</span> Rehearsals</h2>
-            <p>Rehearsals take place at Exeter College Chapel on Fridays from 7:30 PM to 10:00 PM during term time (Weeks 1 to 7). We focus on playing beautiful classical pieces, such as Gluck's Iphigenia in Aulis or Mozart's Symphony No. 38, while ensuring a fun and collaborative environment. Snacks, including biscuits, are always available during breaks!</p>
-        </section>
-
-        <!-- Concerts -->
-        <section id="concerts">
-            <h2><span class="section-icon">♫</span> Concerts</h2>
-            <p>TSO performs three concerts per year, one at the end of each academic term. The concerts are held at Exeter College Chapel and are completely free to attend. Our concerts are approximately one hour in length and provide an opportunity for the entire community to come and enjoy our music. Keep an eye on our website and social media for concert dates!</p>
-        </section>
-
-        <!-- Join Us -->
-        <section id="join">
-            <h2><span class="section-icon">♬</span> Join Us</h2>
-            <p>We are always looking for new members to join our orchestra! No auditions are required — just bring your enthusiasm and your instrument. Whether you're a seasoned performer or haven't picked up your instrument in years, we'd love to have you play with us.</p>
-            <div class="btn-group">
-                <a href="mailto:oxfordturlstreetorchestra@gmail.com" class="btn btn-gold">Join the Orchestra</a>
-            </div>
-        </section>
-
-        <!-- Support Us -->
-        <section id="support">
-            <h2><span class="section-icon">✦</span> Support Us</h2>
-            <p>Our orchestra relies on the support of our audience and community. We accept donations during our concerts, which help fund essentials such as venue bookings, music, and our Freshers' Fair stall. Come to our concerts and donate to keep our music playing!</p>
-        </section>
-    </main>
+<!--@sections-->    </main>
 
     <footer>
         <div class="footer-notes">♩ ♪ ♫ ♬</div>
-        <p>&copy; 2026 Turl Street Orchestra. All rights reserved.</p>
+        <p>{{footer_text}}</p>
     </footer>
 
 </body>

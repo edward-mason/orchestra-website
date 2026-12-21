@@ -1,0 +1,11 @@
+# Link checker settings (used by .github/workflows/checks.yml).
+max_retries = 3
+timeout = 20
+accept = ["200..=299", "429"]
+exclude = [
+  # Facebook and Instagram block automated link checkers, so their links always look "broken".
+  '^https://(www\.)?facebook\.com/',
+  '^https://(www\.)?instagram\.com/',
+  # Bare font-server addresses used only for <link rel="preconnect">; they are not pages.
+  '^https://fonts\.(googleapis|gstatic)\.com/?$',
+]
